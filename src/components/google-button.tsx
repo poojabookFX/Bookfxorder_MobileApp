@@ -1,9 +1,10 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { isRunningInExpoGo } from 'expo';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, Text } from 'react-native';
 
+import { PressableTilt } from '@/components/motion';
 import { Colors } from '@/constants/colors';
 import { authClient } from '@/lib/auth-client';
 
@@ -20,10 +21,14 @@ function unsupportedReason() {
   }
   // executionEnvironment is 'storeClient' in development builds too, so check for Expo Go itself.
   if (isRunningInExpoGo()) {
-    return 'Google sign-in needs the installed BookFX app, not Expo Go. For now, tap "Login with Email Code" and enter your Google email: no password needed.';
+    return 'Google sign-in needs the installed BookFX app, not Expo Go. For now, please log in with your email and password.';
   }
   return null;
 }
+
+// Google sign-in only works in the installed Android / iOS app (see above), so screens hide the
+// divider and button on web instead of showing one that always fails.
+export const GOOGLE_SIGN_IN_AVAILABLE = Platform.OS !== 'web';
 
 export function GoogleButton({ onError }: Props) {
   const [loading, setLoading] = useState(false);
@@ -58,9 +63,12 @@ export function GoogleButton({ onError }: Props) {
     }
   };
 
+  if (!GOOGLE_SIGN_IN_AVAILABLE) return null;
+
   return (
-    <Pressable
-      style={({ pressed }) => [styles.button, (pressed || loading) && styles.pressed]}
+    <PressableTilt
+      tilt={0}
+      style={[styles.button, loading && styles.pressed]}
       onPress={signIn}
       disabled={loading}
       accessibilityLabel="Continue with Google">
@@ -68,30 +76,41 @@ export function GoogleButton({ onError }: Props) {
         <ActivityIndicator color={Colors.text} />
       ) : (
         <>
-          <Ionicons name="logo-google" size={20} color="#EA4335" />
+          <Image source={require('../../assets/images/google-g.svg')} style={styles.logo} contentFit="contain" />
           <Text style={styles.text}>Continue with Google</Text>
         </>
       )}
-    </Pressable>
+    </PressableTilt>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
     flexDirection: 'row',
-    gap: 10,
-    height: 52,
-    borderRadius: 14,
-    backgroundColor: Colors.input,
+    gap: 12,
+    height: 54,
+    borderRadius: 16,
+    backgroundColor: Colors.white,
+    borderWidth: 1,
+    borderColor: Colors.border,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  logo: {
+    width: 22,
+    height: 22,
   },
   pressed: {
     opacity: 0.8,
   },
   text: {
     fontSize: 15,
-    fontWeight: '600',
+    fontWeight: '700',
     color: Colors.text,
   },
 });

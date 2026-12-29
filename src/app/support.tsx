@@ -8,7 +8,15 @@ import { FormScreen } from '@/components/form-screen';
 import { SelectField } from '@/components/select-field';
 import { Colors } from '@/constants/colors';
 import { useAccountField } from '@/hooks/use-account-field';
-import { OFFICE_ADDRESS, openOfficeInMaps, openWhatsAppSupport, SUPPORT_EMAIL, SUPPORT_PHONE } from '@/lib/links';
+import {
+  OFFICE_ADDRESS,
+  openOfficeInMaps,
+  openWhatsAppSupport,
+  SUPPORT_EMAIL,
+  SUPPORT_PHONE,
+  SUPPORT_PHONE_DISPLAY,
+  WHATSAPP_PHONE_DISPLAY,
+} from '@/lib/links';
 import {
   CONTACT_SUBJECTS,
   isValidEmail,
@@ -28,14 +36,14 @@ type Channel = {
 const CHANNELS: Channel[] = [
   {
     title: 'Call Us',
-    detail: '+91 88001 07428',
+    detail: SUPPORT_PHONE_DISPLAY,
     icon: 'call',
     color: Colors.navy,
     onPress: () => Linking.openURL(`tel:${SUPPORT_PHONE}`),
   },
   {
     title: 'WhatsApp Support',
-    detail: 'We usually reply within minutes',
+    detail: WHATSAPP_PHONE_DISPLAY,
     icon: 'logo-whatsapp',
     color: '#25D366',
     onPress: openWhatsAppSupport,

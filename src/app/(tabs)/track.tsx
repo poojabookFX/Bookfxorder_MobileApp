@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PressableTilt, useFloat, usePulse } from '@/components/motion';
 import { ScreenHeader } from '@/components/screen-header';
 import { ActivityRow } from '@/components/transfer-row';
 import { Colors } from '@/constants/colors';
@@ -15,12 +17,17 @@ const DONE_MESSAGES: Record<Activity['kind'], string> = {
   dsc: 'Your Digital Signature is ready!',
   'credit-card': 'Your card has been approved!',
   scf: 'Your financing has been disbursed!',
+  arthpay: 'Your export payment account is ready!',
+  sim: 'Your international SIM is ready!',
+  mbbs: 'Your counselling is complete!',
+  token: 'Your USB token has been delivered!',
 };
 
 export default function TrackScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { items, error, refreshing, refresh } = useActivity();
   const selected = items?.find((a) => a.key === id) ?? items?.[0];
+  const emptyFloat = useFloat(6, 1600);
   const others = (items ?? []).filter((a) => a.key !== selected?.key).slice(0, 5);
 
   return (
@@ -30,32 +37,38 @@ export default function TrackScreen() {
         <ActivityIndicator style={styles.flex} color={Colors.navy} />
       ) : !selected ? (
         <View style={styles.empty}>
-          <Ionicons name="search" size={48} color={Colors.navy} />
+          <Animated.View style={[styles.emptyIcon, emptyFloat]}>
+            <Ionicons name="search" size={44} color={Colors.navy} />
+          </Animated.View>
           <Text style={styles.muted}>{error || 'Nothing to track yet'}</Text>
-          <Pressable style={styles.button} onPress={() => router.push('/services')}>
+          <PressableTilt style={styles.button} onPress={() => router.push('/services')}>
             <Text style={styles.buttonText}>Explore Services</Text>
-          </Pressable>
+          </PressableTilt>
         </View>
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}>
-          <View style={styles.summary}>
+          <Animated.View style={styles.summary} entering={FadeInDown.duration(450)}>
+            <View style={styles.summaryClip} pointerEvents="none">
+              <View style={styles.summaryDisc} />
+              <View style={styles.summaryDiscSmall} />
+            </View>
             <View style={styles.flex}>
               <Text style={styles.summaryLabel}>{selected.title}</Text>
               <Text style={styles.summaryAmount}>{selected.amountLabel || selected.statusLabel}</Text>
               {selected.subtitle ? <Text style={styles.summaryLabel}>{selected.subtitle}</Text> : null}
             </View>
             <Reference item={selected} />
-          </View>
+          </Animated.View>
 
           <Timeline steps={selected.transfer ? transferSteps(selected.transfer) : orderSteps(selected.order!)} />
 
           {selected.state === 'done' ? (
-            <View style={styles.banner}>
+            <Animated.View style={styles.banner} entering={FadeIn.delay(150).duration(400)}>
               <Ionicons name="checkmark-circle" size={30} color={Colors.green} />
               <Text style={styles.bannerText}>{DONE_MESSAGES[selected.kind]}</Text>
-            </View>
+            </Animated.View>
           ) : selected.order && selected.kind !== 'loan' ? (
             <Text style={styles.note}>
               Our team will contact you by phone and email at each step. Pull down to refresh.
@@ -99,27 +112,37 @@ function Reference({ item }: { item: Activity }) {
   );
 }
 
+function StepDot({ state, current }: { state: Step['state']; current: boolean }) {
+  const pulse = usePulse(1, current ? 1.25 : 1, 900);
+  return (
+    <Animated.View style={[styles.dot, dotStyle[state], current && styles.dotCurrent, pulse]}>
+      {state === 'done' ? <Ionicons name="checkmark" size={14} color={Colors.white} /> : null}
+      {state === 'failed' ? <Ionicons name="close" size={14} color={Colors.white} /> : null}
+    </Animated.View>
+  );
+}
+
 function Timeline({ steps }: { steps: Step[] }) {
   // Highlight the latest completed step, like the design's green "Approved" row.
   const current = steps.map((s) => s.state).lastIndexOf('done');
   return (
-    <View style={styles.timeline}>
+    <Animated.View style={styles.timeline} entering={FadeInDown.delay(120).duration(450)}>
       {steps.map((step, i) => (
-        <View key={step.title} style={[styles.step, i === current && styles.stepCurrent]}>
+        <Animated.View
+          key={step.title}
+          entering={FadeInDown.delay(125 + i * 40).duration(380)}
+          style={[styles.step, i === current && styles.stepCurrent]}>
           <View style={styles.rail}>
-            <View style={[styles.dot, dotStyle[step.state]]}>
-              {step.state === 'done' ? <Ionicons name="checkmark" size={14} color={Colors.white} /> : null}
-              {step.state === 'failed' ? <Ionicons name="close" size={14} color={Colors.white} /> : null}
-            </View>
+            <StepDot state={step.state} current={i === current} />
             {i < steps.length - 1 ? <View style={[styles.line, step.state === 'done' && styles.lineDone]} /> : null}
           </View>
           <View style={styles.stepBody}>
             <Text style={[styles.stepTitle, i === current && { color: Colors.green }]}>{step.title}</Text>
             <Text style={styles.muted}>{step.detail}</Text>
           </View>
-        </View>
+        </Animated.View>
       ))}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -157,6 +180,19 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: Colors.red,
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 5,
+  },
+  emptyIcon: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: Colors.iconBg,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   buttonText: {
     color: Colors.white,
@@ -168,8 +204,36 @@ const styles = StyleSheet.create({
     gap: 12,
     alignItems: 'center',
     backgroundColor: Colors.navy,
-    borderRadius: 14,
-    padding: 16,
+    borderRadius: 20,
+    padding: 18,
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.35,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
+  },
+  summaryClip: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 20,
+    overflow: 'hidden',
+  },
+  summaryDisc: {
+    position: 'absolute',
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    right: -40,
+    top: -60,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+  },
+  summaryDiscSmall: {
+    position: 'absolute',
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    left: 70,
+    bottom: -40,
+    backgroundColor: 'rgba(229,57,53,0.3)',
   },
   summaryLabel: {
     color: 'rgba(255,255,255,0.75)',
@@ -193,8 +257,13 @@ const styles = StyleSheet.create({
   },
   timeline: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
+    borderRadius: 18,
     padding: 12,
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.09,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 3,
   },
   step: {
     flexDirection: 'row',
@@ -221,6 +290,13 @@ const styles = StyleSheet.create({
     width: 2,
     minHeight: 28,
     backgroundColor: Colors.border,
+  },
+  dotCurrent: {
+    shadowColor: Colors.green,
+    shadowOpacity: 0.7,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 4,
   },
   lineDone: {
     backgroundColor: Colors.green,

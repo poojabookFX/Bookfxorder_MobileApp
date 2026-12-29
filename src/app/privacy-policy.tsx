@@ -11,7 +11,7 @@ type Section = { title: string; body?: string; points?: string[] };
 const SECTIONS: Section[] = [
   {
     title: 'Introduction',
-    body: 'BookFxOrder (operated by FXpertise Solution Pvt. Ltd., "we", "us", or "our") respects your privacy and is committed to protecting the personal information of everyone who uses our services — including Indo-Nepal money transfers, Digital Signature Certificates (DSC), education and personal loans, credit card assistance, and supply chain finance. By using our services, you agree to the practices described in this policy.',
+    body: 'BookFxOrder ("we", "us", or "our") respects your privacy and is committed to protecting the personal information of everyone who uses our services — including Indo-Nepal money transfers, Digital Signature Certificates (DSC), education and personal loans, credit card assistance, and supply chain finance. By using our services, you agree to the practices described in this policy.',
   },
   {
     title: 'Information We Collect',
@@ -27,7 +27,7 @@ const SECTIONS: Section[] = [
     title: 'How We Use Your Information',
     points: [
       'To process remittances, loan applications, DSC issuance, credit card referrals, and supply chain finance requests.',
-      'To verify your identity and comply with RBI and other applicable KYC/AML requirements.',
+      'To verify your identity and comply with applicable KYC/AML requirements.',
       'To communicate with you about your application, order status, or support queries.',
       'To improve our services and overall customer experience.',
       'To send service updates or promotional communication where you have opted in — you may opt out at any time.',
@@ -40,13 +40,13 @@ const SECTIONS: Section[] = [
     points: [
       'With banking, NBFC, and financial partners solely to process your remittance, loan, or credit card application.',
       'With Certifying Authorities for the issuance of Digital Signature Certificates.',
-      'With regulatory bodies, such as the RBI, and law enforcement agencies where required by law.',
+      'With regulatory bodies and law enforcement agencies where required by law.',
       'With trusted service providers — such as payment gateways and SMS/email providers — under strict confidentiality obligations.',
     ],
   },
   {
     title: 'Data Security',
-    body: 'We use encryption, secure servers, and access controls to protect your personal and financial information. KYC and payment data are handled through RBI-compliant, encrypted channels. No method of transmission or storage is completely secure, so please never share OTPs or passwords with anyone.',
+    body: 'We use encryption, secure servers, and access controls to protect your personal and financial information. KYC and payment data are handled through secure, encrypted channels. No method of transmission or storage is completely secure, so please never share OTPs or passwords with anyone.',
   },
   {
     title: 'Cookies & Tracking Technologies',
@@ -54,7 +54,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: 'Data Retention',
-    body: 'We retain your personal and KYC information for as long as necessary to fulfil the purposes in this policy and to meet RBI and other regulatory record-keeping requirements. Once retention is no longer required, we securely delete or anonymize your data.',
+    body: 'We retain your personal and KYC information for as long as necessary to fulfil the purposes in this policy and to meet applicable regulatory record-keeping requirements. Once retention is no longer required, we securely delete or anonymize your data.',
   },
   {
     title: 'Your Rights & Choices',
@@ -70,7 +70,7 @@ const SECTIONS: Section[] = [
   },
   {
     title: 'Contact Us',
-    body: 'BookFxOrder, 4th Floor, Padma Tower-2, F No. 409, Rajendra Place, New Delhi – 110008 · +91 88001 07428 · admin@bookfxorder.com',
+    body: 'BookFxOrder, 4th Floor, Padma Tower-2, F No. 409, Rajendra Place, New Delhi – 110008 · +91 84484 79744 · +91 99907 26667 · admin@bookfxorder.com',
   },
 ];
 

@@ -6,10 +6,10 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
 // The website (Next.js) hosts the backend; the app talks to the same API.
-// Must be the bare domain: Google redirects back to bookfxorder.com/api/auth/callback/google,
-// and the OAuth state cookie is host-only, so starting sign-in on www.bookfxorder.com makes
-// the callback fail with state_mismatch and leaves the user on the website's error page.
-export const API_URL = 'https://bookfxorder.com';
+// Must be www: the bare domain answers with a redirect to www, which browsers block for API
+// calls. Google still returns to bookfxorder.com/api/auth/callback/google, and that redirect
+// lands back on www, where the sign-in state cookie is.
+export const API_URL = 'https://www.bookfxorder.com';
 
 export const IS_WEB = Platform.OS === 'web';
 
@@ -35,6 +35,21 @@ const client = createAuthClient({
   // which needs no password (Google accounts have none) and no browser redirect.
   plugins: [expo as unknown as BetterAuthClientPlugin, emailOTPClient()],
   fetchOptions: {
+    // better-auth throws when the server can't be reached (offline, dev server stopped), which
+    // crashes screens that only check the returned `error`. Return it as an error response.
+    customFetchImpl: async (input, init) => {
+      try {
+        return await fetch(input, init);
+      } catch (e) {
+        // A cancelled request isn't a connection problem; better-auth handles it itself.
+        if (init?.signal?.aborted) throw e;
+        // Not Response.json(): React Native's Response doesn't have it.
+        return new Response(
+          JSON.stringify({ message: "Can't reach the server. Check your connection and try again." }),
+          { status: 503, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+    },
     // The Expo plugin sends its deep-link base as the request origin. In Expo Go that is
     // exp://<ip>:8081, which the website rejects with 403 INVALID_ORIGIN, so email login and
     // registration fail. The website trusts bookfxorderapp://, so always send that from native.

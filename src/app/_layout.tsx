@@ -6,10 +6,10 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { Colors } from '@/constants/colors';
+import { PHONE_MAX_WIDTH } from '@/constants/layout';
 
-// The screens are designed for phones. On a wide browser window they stretch (e.g. the square
-// service cards grow huge), so on web the app is shown in a centred phone-width column.
-const WEB_MAX_WIDTH = 480;
+// On a wide browser window the screens stretch (e.g. the square service cards grow huge), so on
+// web the app is shown in a centred phone-width column.
 
 export default function RootLayout() {
   // Web (server output): the server renders icons, but in the browser an icon renders empty
@@ -43,7 +43,7 @@ const styles = StyleSheet.create({
   webPhone: {
     flex: 1,
     width: '100%',
-    maxWidth: WEB_MAX_WIDTH,
+    maxWidth: PHONE_MAX_WIDTH,
     overflow: 'hidden',
     backgroundColor: Colors.background,
     boxShadow: '0 0 24px rgba(11, 31, 92, 0.12)',

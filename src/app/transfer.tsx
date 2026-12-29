@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -15,18 +16,14 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { SelectField } from '@/components/select-field';
 import { Colors } from '@/constants/colors';
 import { formatInr, INR_TO_NPR, submitTransfer } from '@/lib/api';
 import { useSession } from '@/lib/auth-client';
 import { recordOrder } from '@/lib/orders';
 
-// The website only supports India → Nepal remittances.
-const COUNTRIES = [{ value: 'NP' as const, label: '🇳🇵  Nepal' }];
-
+// The website only supports India → Nepal remittances, so there is no destination to choose.
 export default function TransferScreen() {
   const { data: session } = useSession();
-  const [country, setCountry] = useState<'NP' | null>(null);
   const [amount, setAmount] = useState('');
   // Name and email default to the signed-in account until the user edits them.
   const [name, setName] = useState<string | null>(null);
@@ -42,7 +39,6 @@ export default function TransferScreen() {
   const amountNpr = amountInr * INR_TO_NPR;
 
   const send = async () => {
-    if (!country) return setError('Please select the country you are sending to.');
     if (amountInr <= 0) return setError('Please enter the amount you want to send.');
     if (!senderName.trim() || !senderEmail.trim()) return setError('Please complete your details.');
     if (phone.replace(/\D/g, '').length !== 10)
@@ -100,9 +96,18 @@ export default function TransferScreen() {
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <View style={styles.hero}>
             <View style={styles.flags}>
-              <Text style={styles.flag}>🇮🇳</Text>
+              {/* Images, not flag emoji: Windows shows those as the letters "IN" and "NP". */}
+              <Image
+                source={require('../../assets/images/flag-in.svg')}
+                style={styles.flagIndia}
+                accessibilityLabel="India"
+              />
               <Ionicons name="swap-horizontal" size={28} color={Colors.navy} />
-              <Text style={styles.flag}>🇳🇵</Text>
+              <Image
+                source={require('../../assets/images/flag-np.svg')}
+                style={styles.flagNepal}
+                accessibilityLabel="Nepal"
+              />
             </View>
           </View>
           <View style={styles.heading}>
@@ -110,14 +115,6 @@ export default function TransferScreen() {
             <Text style={styles.subtitle}>Quick • Secure • Affordable</Text>
             <Text style={styles.rate}>1 INR = {INR_TO_NPR} NPR</Text>
           </View>
-
-          <SelectField
-            label="Send To"
-            placeholder="Select Country"
-            value={country}
-            options={COUNTRIES}
-            onChange={setCountry}
-          />
 
           <Field label="Amount (INR)">
             <TextInput
@@ -221,8 +218,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 20,
   },
-  flag: {
-    fontSize: 52,
+  flagIndia: {
+    width: 72,
+    height: 48,
+  },
+  flagNepal: {
+    width: 46,
+    height: 56,
   },
   heading: {
     alignItems: 'center',

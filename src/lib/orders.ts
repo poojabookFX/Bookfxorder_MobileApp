@@ -9,7 +9,7 @@ import type { LoanStage } from '@/lib/services-api';
 // the app, so History and Tracking can show them. Stored per account on the device.
 
 // 'transfer' is a local copy of a money transfer, shown until the website lists it.
-export type OrderKind = 'transfer' | 'dsc' | 'loan' | 'credit-card' | 'scf';
+export type OrderKind = 'transfer' | 'dsc' | 'loan' | 'credit-card' | 'scf' | 'arthpay' | 'sim' | 'mbbs' | 'token';
 
 export type AppOrder = {
   id: string;

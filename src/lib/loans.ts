@@ -43,7 +43,7 @@ export const LOAN_PRODUCTS: LoanProduct[] = [
   },
   {
     id: 'education',
-    label: 'MBBS Abroad Education Loan',
+    label: 'MBBS Abroad Loan',
     sub: 'Tuition, hostel, travel & insurance for MBBS abroad',
     interestRate: 9.5,
     minAmount: 500000,

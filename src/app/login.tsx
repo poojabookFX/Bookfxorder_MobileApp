@@ -1,18 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { GoogleButton } from '@/components/google-button';
+import { AuthCard, AuthField, AuthScreen, authStyles } from '@/components/auth-ui';
+import { PrimaryButton } from '@/components/form';
+import { GOOGLE_SIGN_IN_AVAILABLE, GoogleButton } from '@/components/google-button';
 import { Logo } from '@/components/logo';
 import { Colors } from '@/constants/colors';
 import { authClient } from '@/lib/auth-client';
@@ -69,72 +63,55 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.safeArea}>
-      <KeyboardAwareScrollView
-        style={styles.flex}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        bottomOffset={24}>
-          <View style={styles.header}>
-            <Logo width={240} />
-            <Text style={styles.title}>Welcome Back!</Text>
-            <Text style={styles.subtitle}>Sign in to manage your services</Text>
-          </View>
+    <AuthScreen>
+      <Animated.View style={authStyles.header} entering={FadeIn.duration(450)}>
+        <Logo width={220} />
+        <Text style={authStyles.title}>Welcome Back!</Text>
+        <Text style={authStyles.subtitle}>Sign in to manage your services</Text>
+      </Animated.View>
 
-          <View style={styles.inputRow}>
-            <Ionicons name="person" size={18} color={Colors.navy} />
-            <TextInput
-              style={styles.input}
-              placeholder="Email Address"
-              placeholderTextColor={Colors.muted}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              value={email}
-              onChangeText={setEmail}
-            />
-          </View>
+      <AuthCard>
+        <AuthField
+          icon="person"
+          placeholder="Email Address"
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="username"
+          value={email}
+          onChangeText={setEmail}
+        />
 
-          <View style={styles.inputRow}>
-            <Ionicons name="lock-closed" size={18} color={Colors.navy} />
-            <TextInput
-              style={styles.input}
-              placeholder="Password"
-              placeholderTextColor={Colors.muted}
-              secureTextEntry={!showPassword}
-              autoComplete="password"
-              value={password}
-              onChangeText={setPassword}
-            />
+        <AuthField
+          icon="lock-closed"
+          placeholder="Password"
+          secureTextEntry={!showPassword}
+          autoComplete="current-password"
+          value={password}
+          onChangeText={setPassword}
+          right={
             <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={10}>
               <Ionicons name={showPassword ? 'eye-off' : 'eye'} size={20} color={Colors.muted} />
             </Pressable>
-          </View>
+          }
+        />
 
-          <Pressable style={styles.forgot} onPress={() => router.push('/forgot-password')}>
-            <Text style={styles.forgotText}>Forgot Password?</Text>
+        <Pressable style={styles.forgot} onPress={() => router.push('/forgot-password')}>
+          <Text style={styles.forgotText}>Forgot Password?</Text>
+        </Pressable>
+
+        {error ? <Text style={styles.errorText}>{error}</Text> : null}
+        {error ? (
+          <Pressable onPress={() => router.push({ pathname: '/email-code', params: { email: email.trim() } })}>
+            <Text style={styles.codeHint}>
+              Signed up with Google or forgot your password? <Text style={styles.codeLink}>Get a login code by email</Text>
+            </Text>
           </Pressable>
+        ) : null}
 
-          {error ? <Text style={styles.errorText}>{error}</Text> : null}
-          {error ? (
-            <Pressable onPress={() => router.push({ pathname: '/email-code', params: { email: email.trim() } })}>
-              <Text style={styles.codeHint}>
-                Signed up with Google or forgot your password? <Text style={styles.codeLink}>Get a login code by email</Text>
-              </Text>
-            </Pressable>
-          ) : null}
+        <PrimaryButton title="Login" onPress={handleLogin} loading={loading} />
 
-          <Pressable
-            style={({ pressed }) => [styles.primaryButton, (pressed || loading) && styles.pressed]}
-            onPress={handleLogin}
-            disabled={loading}>
-            {loading ? (
-              <ActivityIndicator color={Colors.white} />
-            ) : (
-              <Text style={styles.primaryButtonText}>Login</Text>
-            )}
-          </Pressable>
-
+        {GOOGLE_SIGN_IN_AVAILABLE ? (
+          <>
           <View style={styles.dividerRow}>
             <View style={styles.divider} />
             <Text style={styles.dividerText}>or continue with</Text>
@@ -142,22 +119,18 @@ export default function LoginScreen() {
           </View>
 
           <GoogleButton onError={setSocialError} />
-          <Pressable
-            style={styles.codeButton}
-            onPress={() => router.push({ pathname: '/email-code', params: { email: email.trim() } })}>
-            <Ionicons name="mail" size={20} color={Colors.navy} />
-            <Text style={styles.codeButtonText}>Login with Email Code</Text>
-          </Pressable>
-          {socialError ? <Text style={styles.errorText}>{socialError}</Text> : null}
+          </>
+        ) : null}
+        {socialError ? <Text style={styles.errorText}>{socialError}</Text> : null}
+      </AuthCard>
 
-          <View style={styles.registerRow}>
-            <Text style={styles.registerText}>Don&apos;t have an account? </Text>
-            <Pressable onPress={() => router.push('/register')}>
-              <Text style={styles.registerLink}>Register</Text>
-            </Pressable>
-          </View>
-        </KeyboardAwareScrollView>
-    </SafeAreaView>
+      <View style={styles.registerRow}>
+        <Text style={styles.registerText}>Don&apos;t have an account? </Text>
+        <Pressable onPress={() => router.push('/register')}>
+          <Text style={styles.registerLink}>Register</Text>
+        </Pressable>
+      </View>
+    </AuthScreen>
   );
 }
 
@@ -166,66 +139,11 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: Colors.muted,
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: 4,
   },
   codeLink: {
     color: Colors.red,
     fontWeight: '700',
-  },
-  codeButton: {
-    flexDirection: 'row',
-    gap: 10,
-    height: 52,
-    borderRadius: 14,
-    backgroundColor: Colors.input,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 12,
-  },
-  codeButtonText: {
-    fontSize: 15,
-    fontWeight: '600',
-    color: Colors.text,
-  },
-  flex: { flex: 1 },
-  safeArea: {
-    flex: 1,
-    backgroundColor: Colors.white,
-  },
-  content: {
-    flexGrow: 1,
-    justifyContent: 'center',
-    padding: 24,
-    gap: 14,
-  },
-  header: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  title: {
-    marginTop: 24,
-    fontSize: 26,
-    fontWeight: '800',
-    color: Colors.text,
-  },
-  subtitle: {
-    marginTop: 6,
-    fontSize: 14,
-    color: Colors.muted,
-  },
-  inputRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    backgroundColor: Colors.input,
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    height: 54,
-  },
-  input: {
-    flex: 1,
-    fontSize: 15,
-    color: Colors.text,
   },
   forgot: {
     alignSelf: 'flex-end',
@@ -234,22 +152,6 @@ const styles = StyleSheet.create({
     color: Colors.red,
     fontWeight: '600',
     fontSize: 13,
-  },
-  primaryButton: {
-    backgroundColor: Colors.red,
-    height: 54,
-    borderRadius: 27,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 8,
-  },
-  primaryButtonText: {
-    color: Colors.white,
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  pressed: {
-    opacity: 0.8,
   },
   errorText: {
     color: Colors.red,
@@ -274,7 +176,7 @@ const styles = StyleSheet.create({
   registerRow: {
     flexDirection: 'row',
     justifyContent: 'center',
-    marginTop: 12,
+    marginTop: 20,
   },
   registerText: {
     color: Colors.text,

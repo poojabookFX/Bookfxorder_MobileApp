@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Colors } from '@/constants/colors';
+import { PHONE_MAX_WIDTH } from '@/constants/layout';
 
 type Option<T extends string> = { value: T; label: string };
 
@@ -40,6 +41,7 @@ export function SelectField<T extends string>({
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)} />
         <SafeAreaView edges={['bottom']} style={styles.sheet}>
           <Text style={styles.sheetTitle}>{label}</Text>
+          <ScrollView style={styles.sheetList}>
           {options.map((option) => (
             <Pressable
               key={option.value}
@@ -54,6 +56,7 @@ export function SelectField<T extends string>({
               ) : null}
             </Pressable>
           ))}
+          </ScrollView>
         </SafeAreaView>
       </Modal>
     </View>
@@ -92,12 +95,20 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.35)',
   },
   sheet: {
+    // Modals render outside the web app column, so the sheet limits its own width.
+    width: '100%',
+    maxWidth: PHONE_MAX_WIDTH,
+    alignSelf: 'center',
     backgroundColor: Colors.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     paddingHorizontal: 20,
     paddingTop: 16,
     paddingBottom: 8,
+  },
+  // Long lists (e.g. states) scroll instead of running off the screen.
+  sheetList: {
+    maxHeight: 420,
   },
   sheetTitle: {
     fontSize: 16,

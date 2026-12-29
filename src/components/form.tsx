@@ -1,8 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
@@ -10,18 +9,30 @@ import {
   type TextInputProps,
 } from 'react-native';
 
+import Animated, { FadeIn, FadeInUp } from 'react-native-reanimated';
+
+import { PressableTilt, usePulse } from '@/components/motion';
 import { Colors } from '@/constants/colors';
 
 // Small building blocks shared by the service forms.
 
 export function TextField({ label, ...props }: TextInputProps & { label: string }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
       <TextInput
         placeholderTextColor={Colors.muted}
         {...props}
-        style={[styles.input, props.multiline && styles.multiline, props.style]}
+        onFocus={(e) => {
+          setFocused(true);
+          props.onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          props.onBlur?.(e);
+        }}
+        style={[styles.input, props.multiline && styles.multiline, focused && styles.inputFocused, props.style]}
       />
     </View>
   );
@@ -48,13 +59,15 @@ export function ChipGroup<T extends string>({
         {options.map((o) => {
           const active = o.value === value;
           return (
-            <Pressable
+            <PressableTilt
               key={o.value}
+              tilt={0}
+              pressedScale={0.92}
               onPress={() => onChange(o.value)}
               style={[styles.chip, active && styles.chipActive]}
               accessibilityState={{ selected: active }}>
               <Text style={[styles.chipText, active && styles.chipTextActive]}>{o.label}</Text>
-            </Pressable>
+            </PressableTilt>
           );
         })}
       </View>
@@ -76,21 +89,24 @@ export function PrimaryButton({
   variant?: 'red' | 'navy';
 }) {
   return (
-    <Pressable
-      style={({ pressed }) => [
+    <PressableTilt
+      tilt={8}
+      pressedScale={0.96}
+      style={[
         styles.button,
         variant === 'navy' && styles.buttonNavy,
-        (pressed || loading) && styles.pressed,
+        loading && styles.pressed,
         disabled && styles.disabled,
       ]}
       onPress={onPress}
       disabled={loading || disabled}>
+      <View style={styles.buttonGloss} pointerEvents="none" />
       {loading ? (
         <ActivityIndicator color={Colors.white} />
       ) : (
         <Text style={styles.buttonText}>{title}</Text>
       )}
-    </Pressable>
+    </PressableTilt>
   );
 }
 
@@ -100,10 +116,15 @@ export function ErrorText({ children }: { children: string }) {
 
 export function Card({ children, title }: { children: ReactNode; title?: string }) {
   return (
-    <View style={styles.card}>
-      {title ? <Text style={styles.cardTitle}>{title}</Text> : null}
+    <Animated.View style={styles.card} entering={FadeInUp.duration(420)}>
+      {title ? (
+        <View style={styles.cardTitleRow}>
+          <View style={styles.cardTitleBar} />
+          <Text style={styles.cardTitle}>{title}</Text>
+        </View>
+      ) : null}
       {children}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -139,11 +160,14 @@ export function SuccessView({
   actionTitle: string;
   onAction: () => void;
 }) {
+  const pulse = usePulse(1, 1.12, 1100);
   return (
     <View style={styles.success}>
-      <View style={styles.successIcon}>
-        <Ionicons name="checkmark" size={40} color={Colors.white} />
-      </View>
+      <Animated.View style={[styles.successHalo, pulse]}>
+        <Animated.View style={styles.successIcon} entering={FadeIn.duration(400)}>
+          <Ionicons name="checkmark" size={40} color={Colors.white} />
+        </Animated.View>
+      </Animated.View>
       <Text style={styles.successTitle}>{title}</Text>
       {code ? (
         <View style={styles.codeBox}>
@@ -173,9 +197,17 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.text,
   },
+  inputFocused: {
+    borderColor: Colors.navy,
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.18,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
   input: {
     minHeight: 50,
-    borderRadius: 10,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: Colors.border,
     backgroundColor: Colors.white,
@@ -204,6 +236,11 @@ const styles = StyleSheet.create({
   chipActive: {
     backgroundColor: Colors.navy,
     borderColor: Colors.navy,
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.35,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 3,
   },
   chipText: {
     fontSize: 13,
@@ -220,9 +257,24 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+    shadowColor: Colors.red,
+    shadowOpacity: 0.4,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 5,
+  },
+  buttonGloss: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '48%',
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
   buttonNavy: {
     backgroundColor: Colors.navy,
+    shadowColor: Colors.navy,
   },
   buttonText: {
     color: Colors.white,
@@ -238,9 +290,27 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: Colors.white,
-    borderRadius: 14,
+    borderRadius: 18,
     padding: 16,
     gap: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(11,31,92,0.05)',
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.09,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 5 },
+    elevation: 3,
+  },
+  cardTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  cardTitleBar: {
+    width: 4,
+    height: 18,
+    borderRadius: 2,
+    backgroundColor: Colors.red,
   },
   cardTitle: {
     fontSize: 16,
@@ -285,6 +355,14 @@ const styles = StyleSheet.create({
     padding: 24,
     gap: 12,
   },
+  successHalo: {
+    width: 104,
+    height: 104,
+    borderRadius: 52,
+    backgroundColor: Colors.greenBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   successIcon: {
     width: 80,
     height: 80,
@@ -292,6 +370,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.green,
     alignItems: 'center',
     justifyContent: 'center',
+    shadowColor: Colors.green,
+    shadowOpacity: 0.5,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
   },
   successTitle: {
     fontSize: 22,

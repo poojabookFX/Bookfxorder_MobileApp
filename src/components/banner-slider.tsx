@@ -1,12 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image, type ImageContentPosition, type ImageSource } from 'expo-image';
 import { router, type Href } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  FlatList,
+  Animated,
+  Easing,
   type LayoutChangeEvent,
-  type NativeScrollEvent,
-  type NativeSyntheticEvent,
+  PanResponder,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -73,83 +74,141 @@ const BANNERS: Banner[] = [
 ];
 
 const AUTO_PLAY_MS = 4000;
+const SLIDE_MS = 380;
 const HEIGHT = 190;
 
+const mod = (n: number) => ((n % BANNERS.length) + BANNERS.length) % BANNERS.length;
+
+// A drag-driven carousel: only the previous / current / next banners are mounted and moved with a
+// single Animated value, so it loops forever in both directions and behaves the same on web and
+// native (no scroll-snap or momentum events involved).
 export function BannerSlider() {
-  const listRef = useRef<FlatList<Banner>>(null);
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [drag] = useState(() => new Animated.Value(0));
+  const busy = useRef(false);
+  const dragged = useRef(false);
+  const widthRef = useRef(0);
 
-  // Auto-advance; pauses while the user is swiping.
+  useEffect(() => {
+    widthRef.current = width;
+  }, [width]);
+
+  // The new current slide is already in place once `index` changes; reset the drag before paint.
+  useLayoutEffect(() => {
+    drag.setValue(0);
+    busy.current = false;
+  }, [index, drag]);
+
+  const slideBy = useCallback(
+    (dir: 1 | -1) => {
+      const w = widthRef.current;
+      if (!w || busy.current) return;
+      busy.current = true;
+      Animated.timing(drag, {
+        toValue: -dir * w,
+        duration: SLIDE_MS,
+        easing: Easing.out(Easing.cubic),
+        useNativeDriver: true,
+      }).start(({ finished }) => {
+        if (finished) setIndex((i) => mod(i + dir));
+        else busy.current = false;
+      });
+    },
+    [drag],
+  );
+
+  const springBack = useCallback(() => {
+    Animated.spring(drag, { toValue: 0, useNativeDriver: true, bounciness: 0, speed: 20 }).start();
+  }, [drag]);
+
+  // Auto-advance; the timer restarts after every slide change and while a finger is down.
   useEffect(() => {
     if (!width || paused) return;
-    const timer = setTimeout(() => {
-      const next = (index + 1) % BANNERS.length;
-      listRef.current?.scrollToOffset({ offset: next * width, animated: true });
-      setIndex(next);
-    }, AUTO_PLAY_MS);
+    const timer = setTimeout(() => slideBy(1), AUTO_PLAY_MS);
     return () => clearTimeout(timer);
-  }, [index, width, paused]);
+  }, [index, width, paused, slideBy]);
+
+  // Refs are only read inside the gesture callbacks, never during render.
+  const panResponder = useMemo(
+    () =>
+      // eslint-disable-next-line react-hooks/refs
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_, g) =>
+          !busy.current && Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy) * 1.5,
+        onPanResponderGrant: () => {
+          dragged.current = true;
+          setPaused(true);
+        },
+        onPanResponderMove: (_, g) => drag.setValue(g.dx),
+        onPanResponderRelease: (_, g) => {
+          const threshold = widthRef.current * 0.2;
+          if (g.dx < -threshold || g.vx < -0.5) slideBy(1);
+          else if (g.dx > threshold || g.vx > 0.5) slideBy(-1);
+          else springBack();
+          setPaused(false);
+          setTimeout(() => {
+            dragged.current = false;
+          }, 100);
+        },
+        onPanResponderTerminate: () => {
+          springBack();
+          setPaused(false);
+          dragged.current = false;
+        },
+      }),
+    [drag, slideBy, springBack],
+  );
 
   const onLayout = (e: LayoutChangeEvent) => setWidth(Math.round(e.nativeEvent.layout.width));
 
-  const onScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!width) return;
-    setIndex(Math.round(e.nativeEvent.contentOffset.x / width));
-    setPaused(false);
-  };
-
   const goTo = (i: number) => {
-    listRef.current?.scrollToOffset({ offset: i * width, animated: true });
+    if (i === index || busy.current) return;
     setIndex(i);
   };
 
-  const renderItem = useCallback(
-    ({ item }: { item: Banner }) => (
-      <Pressable style={[styles.slide, { width }]} onPress={() => router.push(item.route)}>
-        <Image
-          source={item.image}
-          style={StyleSheet.absoluteFill}
-          contentFit="cover"
-          contentPosition={item.position ?? 'center'}
-          transition={200}
-        />
-        <View style={styles.overlay} />
-        <View style={styles.text}>
-          <Text style={styles.title} numberOfLines={2}>
-            {item.title}
-          </Text>
-          <Text style={styles.subtitle} numberOfLines={1}>
-            {item.subtitle}
-          </Text>
-          <View style={styles.button}>
-            <Text style={styles.buttonText}>{item.cta}</Text>
-            <Ionicons name="arrow-forward" size={14} color={Colors.white} />
-          </View>
-        </View>
-      </Pressable>
-    ),
-    [width],
-  );
-
   return (
     <View>
-      <View style={styles.container} onLayout={onLayout}>
-        {width > 0 && (
-          <FlatList
-            ref={listRef}
-            data={BANNERS}
-            keyExtractor={(b) => b.key}
-            renderItem={renderItem}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
-            onScrollBeginDrag={() => setPaused(true)}
-            onMomentumScrollEnd={onScrollEnd}
-          />
-        )}
+      <View
+        style={[styles.container, Platform.OS === 'web' && ({ touchAction: 'pan-y', userSelect: 'none' } as object)]}
+        onLayout={onLayout}
+        {...panResponder.panHandlers}>
+        {width > 0 &&
+          [-1, 0, 1].map((offset) => {
+            const item = BANNERS[mod(index + offset)];
+            return (
+              <Animated.View
+                key={item.key}
+                style={[styles.slide, { width, transform: [{ translateX: Animated.add(drag, offset * width) }] }]}>
+                <Pressable
+                  style={StyleSheet.absoluteFill}
+                  onPress={() => {
+                    if (!dragged.current) router.push(item.route);
+                  }}>
+                  <Image
+                    source={item.image}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                    contentPosition={item.position ?? 'center'}
+                  />
+                  <View style={styles.overlay} />
+                  <View style={styles.text}>
+                    <Text style={styles.title} numberOfLines={2}>
+                      {item.title}
+                    </Text>
+                    <Text style={styles.subtitle} numberOfLines={1}>
+                      {item.subtitle}
+                    </Text>
+                    <View style={styles.button}>
+                      <Text style={styles.buttonText}>{item.cta}</Text>
+                      <Ionicons name="arrow-forward" size={14} color={Colors.white} />
+                    </View>
+                  </View>
+                </Pressable>
+              </Animated.View>
+            );
+          })}
       </View>
       <View style={styles.dots}>
         {BANNERS.map((b, i) => (
@@ -170,6 +229,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.navy,
   },
   slide: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
     height: HEIGHT,
     justifyContent: 'center',
   },

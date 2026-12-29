@@ -58,8 +58,8 @@ export default function LoansScreen() {
   return (
     <FormScreen title="Loans">
       <View style={styles.tabs}>
-        <TabButton label="Apply for Loan" active={tab === 'apply'} onPress={() => setTab('apply')} />
-        <TabButton label="Track Application" active={tab === 'track'} onPress={() => setTab('track')} />
+        <TabButton icon="document-text" label="Apply for Loan" active={tab === 'apply'} onPress={() => setTab('apply')} />
+        <TabButton icon="locate" label="Track Application" active={tab === 'track'} onPress={() => setTab('track')} />
       </View>
       {tab === 'apply' ? (
         <ApplyForm
@@ -75,9 +75,20 @@ export default function LoansScreen() {
   );
 }
 
-function TabButton({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
+function TabButton({
+  icon,
+  label,
+  active,
+  onPress,
+}: {
+  icon: keyof typeof Ionicons.glyphMap;
+  label: string;
+  active: boolean;
+  onPress: () => void;
+}) {
   return (
     <Pressable style={[styles.tab, active && styles.tabActive]} onPress={onPress}>
+      <Ionicons name={icon} size={16} color={active ? Colors.white : Colors.muted} />
       <Text style={[styles.tabText, active && styles.tabTextActive]}>{label}</Text>
     </Pressable>
   );
@@ -307,18 +318,26 @@ function EmiStat({ label, value }: { label: string; value: string }) {
 const styles = StyleSheet.create({
   tabs: {
     flexDirection: 'row',
-    backgroundColor: Colors.input,
-    borderRadius: 12,
-    padding: 4,
+    backgroundColor: Colors.iconBg,
+    borderRadius: 16,
+    padding: 5,
   },
   tab: {
     flex: 1,
-    paddingVertical: 10,
-    borderRadius: 9,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 12,
+    borderRadius: 12,
     alignItems: 'center',
   },
   tabActive: {
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.red,
+    shadowColor: Colors.red,
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
   tabText: {
     fontSize: 14,
@@ -326,7 +345,8 @@ const styles = StyleSheet.create({
     color: Colors.muted,
   },
   tabTextActive: {
-    color: Colors.navy,
+    color: Colors.white,
+    fontWeight: '700',
   },
   sub: {
     fontSize: 13,

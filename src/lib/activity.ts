@@ -31,6 +31,10 @@ export const KIND_ICONS: Record<Activity['kind'], keyof typeof Ionicons.glyphMap
   loan: 'cash',
   'credit-card': 'card',
   scf: 'document-text',
+  arthpay: 'globe',
+  sim: 'phone-portrait',
+  mbbs: 'school',
+  token: 'key',
 };
 
 const STATE_LABELS: Record<StepState, string> = {
@@ -122,6 +126,26 @@ const SERVICE_STEPS: Record<Exclude<OrderKind, 'loan'>, [string, string][]> = {
     ['Business Assessment', 'Our finance team reviews your requirement'],
     ['Documents & Offer', 'KYC, GST and invoice review, then a financing offer'],
     ['Funds Disbursed', 'Working capital released against your invoices/POs'],
+  ],
+  arthpay: [
+    ['Onboarding Call', 'Our team reviews your export details and contacts you'],
+    ['Account Setup', 'KYC and documentation to start receiving payments'],
+    ['Receiving Payments', 'Overseas payments settled in INR to your bank'],
+  ],
+  sim: [
+    ['Plan Confirmation', 'Our team confirms the right plan for your trip'],
+    ['Payment', 'Secure payment link sent to your mobile and email'],
+    ['SIM Delivered', 'eSIM QR code by email or physical SIM delivered'],
+  ],
+  mbbs: [
+    ['Counsellor Call', 'A counsellor calls to discuss your NEET details'],
+    ['College Shortlist', 'Options matched to your score, category and budget'],
+    ['Counselling Support', 'Help with registration and choice filling each round'],
+  ],
+  token: [
+    ['Order Confirmation', 'Our team confirms the token type, quantity and price'],
+    ['Payment', 'Secure payment link sent to your mobile and email'],
+    ['Token Delivered', 'Shipped to the delivery address you gave'],
   ],
 };
 

@@ -128,6 +128,141 @@ export function submitSupplyChainFinance(body: ScfRequest) {
   });
 }
 
+// ArthPay Export Payment (bookfxorder.com/arthpay-export-payment)
+export const EXPORT_BUSINESS_TYPES = ['Exporter of Goods', 'Service / IT Exporter', 'Freelancer / Consultant', 'Manufacturer', 'MSME', 'Other'] as const;
+export const EXPORT_CURRENCIES = ['USD', 'EUR', 'GBP', 'AED', 'AUD', 'CAD', 'SGD', 'Other'] as const;
+export const EXPORT_VOLUMES = ['Under $10K', '$10K – $50K', '$50K – $200K', 'Above $200K'] as const;
+
+export type ArthPayRequest = {
+  fullName: string;
+  businessName: string;
+  email: string;
+  mobile: string;
+  businessType: string;
+  currency: string;
+  monthlyVolume: string;
+  message: string;
+};
+
+export function submitArthPayExport(body: ArthPayRequest) {
+  return api<{ requestCode?: string }>('/api/arthpay-export/submit-request', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+// International SIM (bookfxorder.com/international-sim)
+export const SIM_DESTINATIONS = [
+  'USA',
+  'United Kingdom',
+  'UAE / Dubai',
+  'Europe (multi-country)',
+  'Singapore',
+  'Thailand',
+  'Malaysia',
+  'Australia',
+  'Canada',
+  'Saudi Arabia',
+  'Japan',
+  'Multiple countries / Other',
+] as const;
+export const SIM_TYPES = ['eSIM', 'Physical SIM', 'Not sure'] as const;
+export const SIM_QUANTITIES = ['1', '2', '3', '4+'] as const;
+
+export type SimRequest = {
+  fullName: string;
+  email: string;
+  mobile: string;
+  destination: string;
+  travelDate: string; // YYYY-MM-DD or empty
+  simType: string;
+  quantity: string;
+  message: string;
+};
+
+export function submitInternationalSim(body: SimRequest) {
+  return api<{ requestCode?: string }>('/api/international-sim/submit-request', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+// MBBS in India (bookfxorder.com/mbbs-in-india)
+export const INDIAN_STATES = [
+  'Andhra Pradesh',
+  'Assam',
+  'Bihar',
+  'Chhattisgarh',
+  'Delhi',
+  'Goa',
+  'Gujarat',
+  'Haryana',
+  'Himachal Pradesh',
+  'Jammu & Kashmir',
+  'Jharkhand',
+  'Karnataka',
+  'Kerala',
+  'Madhya Pradesh',
+  'Maharashtra',
+  'Odisha',
+  'Punjab',
+  'Rajasthan',
+  'Tamil Nadu',
+  'Telangana',
+  'Uttar Pradesh',
+  'Uttarakhand',
+  'West Bengal',
+  'Other',
+] as const;
+export const NEET_STATUSES = ['NEET qualified', 'Result awaited', 'Appearing next year'] as const;
+export const NEET_CATEGORIES = ['General', 'OBC', 'SC', 'ST', 'EWS'] as const;
+export const COLLEGE_TYPES = ['Government', 'Private', 'Deemed', 'Any'] as const;
+export const MBBS_BUDGETS = ['Government fee only', 'Up to ₹50 Lakh', '₹50 Lakh – ₹1 Crore', 'Above ₹1 Crore'] as const;
+
+export type MbbsRequest = {
+  studentName: string;
+  parentName: string;
+  email: string;
+  mobile: string;
+  state: string;
+  neetStatus: string;
+  neetScore: string; // only sent when NEET qualified
+  category: string;
+  collegeType: string;
+  budget: string;
+  message: string;
+};
+
+export function submitMbbsIndia(body: MbbsRequest) {
+  return api<{ requestCode?: string }>('/api/mbbs-india/submit-request', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+// The website's general enquiry form (the "Enquire now" pop-up on its service cards).
+export type ServiceEnquiry = {
+  service: string;
+  name: string;
+  email: string;
+  phone: string;
+  pincode: string;
+  state: string;
+  city: string;
+  message: string;
+};
+
+export function submitServiceEnquiry(body: ServiceEnquiry) {
+  return api<{ requestCode?: string }>('/api/service-enquiry', {
+    method: 'POST',
+    body: JSON.stringify(body),
+  });
+}
+
+// USB tokens for Digital Signature Certificates, ordered through the enquiry form above.
+export const TOKEN_TYPES = ['ePass 2003', 'HYP2003', 'ProxKey', 'Not sure – suggest one'] as const;
+export const TOKEN_PURPOSES = ['New DSC', 'Renewal / replacement', 'Spare token'] as const;
+
 export function lookupPincode(pin: string) {
   return api<{ state: string; city: string }>(`/api/pincode?pin=${pin}`);
 }

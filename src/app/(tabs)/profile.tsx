@@ -2,12 +2,16 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { PressableTilt, usePulse } from '@/components/motion';
 import { Avatar } from '@/components/avatar';
+import { PhotoMenu } from '@/components/photo-menu';
 import { Colors } from '@/constants/colors';
 import { useActivity } from '@/hooks/use-activity';
 import { authClient, useSession } from '@/lib/auth-client';
+import { useProfilePhoto } from '@/hooks/use-profile-photo';
 
 type Item = {
   label: string;
@@ -55,6 +59,8 @@ export default function ProfileScreen() {
   const { data: session } = useSession();
   const { items } = useActivity();
   const user = session?.user;
+  const ring = usePulse(1, 1.07, 1600);
+  const { openMenu, menu, saving: photoSaving } = useProfilePhoto(user?.image);
 
   const transfers = items?.filter((a) => a.kind === 'transfer').length;
   const applications = items?.filter((a) => a.kind !== 'transfer').length;
@@ -78,7 +84,11 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.hero}>
+        <Animated.View style={styles.hero} entering={FadeIn.duration(500)}>
+          <View style={styles.heroClip} pointerEvents="none">
+            <View style={styles.heroDisc} />
+            <View style={styles.heroDiscSmall} />
+          </View>
           <View style={styles.heroTop}>
             <Text style={styles.heroTitle}>My Profile</Text>
             <Pressable
@@ -90,12 +100,16 @@ export default function ProfileScreen() {
             </Pressable>
           </View>
 
-          <Pressable style={styles.avatarWrap} onPress={() => router.push('/edit-profile')}>
-            <Avatar name={user?.name ?? ''} image={user?.image} size={88} />
-            <View style={styles.avatarBadge}>
-              <Ionicons name="pencil" size={12} color={Colors.white} />
-            </View>
-          </Pressable>
+          <Animated.View entering={FadeIn.delay(150).duration(400)}>
+            <Pressable style={styles.avatarWrap} onPress={openMenu} accessibilityLabel="Profile photo options">
+              <Animated.View style={[styles.avatarRing, ring]}>
+                <Avatar name={user?.name ?? ''} image={user?.image} size={88} />
+              </Animated.View>
+              <View style={styles.avatarBadge}>
+                <Ionicons name={photoSaving ? 'hourglass' : 'camera'} size={13} color={Colors.white} />
+              </View>
+            </Pressable>
+          </Animated.View>
 
           <Text style={styles.name}>{user?.name || 'BookFX User'}</Text>
           <View style={styles.emailRow}>
@@ -104,30 +118,32 @@ export default function ProfileScreen() {
           </View>
           {user?.phoneNumber ? <Text style={styles.meta}>{user.phoneNumber}</Text> : null}
           {memberSince(user?.createdAt) ? <Text style={styles.meta}>{memberSince(user?.createdAt)}</Text> : null}
-        </View>
+        </Animated.View>
 
-        <View style={styles.stats}>
+        <Animated.View style={styles.stats} entering={FadeInUp.delay(150).duration(480)}>
           <Stat label="Transfers" value={transfers} icon="paper-plane" onPress={() => router.navigate('/history')} />
           <View style={styles.statDivider} />
           <Stat label="Applications" value={applications} icon="document-text" onPress={() => router.navigate('/track')} />
           <View style={styles.statDivider} />
           <Stat label="Pending" value={pending} icon="time" onPress={() => router.navigate('/track')} />
-        </View>
+        </Animated.View>
 
-        {SECTIONS.map((section) => (
-          <View key={section.title} style={styles.section}>
+        {SECTIONS.map((section, si) => (
+          <Animated.View
+            key={section.title}
+            style={styles.section}
+            entering={FadeInDown.delay(100 + si * 60).duration(450)}>
             <Text style={styles.sectionTitle}>{section.title}</Text>
             <View style={styles.menu}>
               {section.items.map((item, i) => (
-                <Pressable
+                <PressableTilt
                   key={item.label}
-                  style={({ pressed }) => [
-                    styles.menuRow,
-                    i < section.items.length - 1 && styles.menuDivider,
-                    pressed && styles.pressed,
-                  ]}
+                  tilt={4}
+                  pressedScale={0.98}
+                  style={[styles.menuRow, i < section.items.length - 1 && styles.menuDivider]}
                   onPress={() => open(item)}>
-                  <View style={[styles.menuIcon, { backgroundColor: `${item.color}1A` }]}>
+                  <View style={[styles.menuIcon, { backgroundColor: `${item.color}1A`, shadowColor: item.color }]}>
+                    <View style={styles.menuGloss} />
                     <Ionicons name={item.icon} size={19} color={item.color} />
                   </View>
                   <View style={styles.flex}>
@@ -135,19 +151,22 @@ export default function ProfileScreen() {
                     {item.hint ? <Text style={styles.menuHint}>{item.hint}</Text> : null}
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={Colors.muted} />
-                </Pressable>
+                </PressableTilt>
               ))}
             </View>
-          </View>
+          </Animated.View>
         ))}
 
-        <Pressable style={({ pressed }) => [styles.logout, pressed && styles.pressed]} onPress={logout}>
-          <Ionicons name="log-out-outline" size={20} color={Colors.red} />
-          <Text style={styles.logoutText}>Logout</Text>
-        </Pressable>
+        <Animated.View entering={FadeInUp.delay(150).duration(450)}>
+          <PressableTilt tilt={8} style={styles.logout} onPress={logout}>
+            <Ionicons name="log-out-outline" size={20} color={Colors.red} />
+            <Text style={styles.logoutText}>Logout</Text>
+          </PressableTilt>
+        </Animated.View>
 
         <Text style={styles.version}>BookFXOrder v{Constants.expoConfig?.version ?? '1.0.0'}</Text>
       </ScrollView>
+      <PhotoMenu {...menu} />
     </SafeAreaView>
   );
 }
@@ -164,11 +183,13 @@ function Stat({
   onPress: () => void;
 }) {
   return (
-    <Pressable style={({ pressed }) => [styles.stat, pressed && styles.pressed]} onPress={onPress}>
-      <Ionicons name={icon} size={18} color={Colors.red} />
+    <PressableTilt tilt={10} pressedScale={0.92} style={styles.stat} onPress={onPress}>
+      <View style={styles.statIcon}>
+        <Ionicons name={icon} size={16} color={Colors.red} />
+      </View>
       <Text style={styles.statValue}>{value ?? '–'}</Text>
       <Text style={styles.statLabel}>{label}</Text>
-    </Pressable>
+    </PressableTilt>
   );
 }
 
@@ -190,8 +211,44 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 56,
-    borderBottomLeftRadius: 28,
-    borderBottomRightRadius: 28,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.3,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
+  },
+  heroClip: {
+    ...StyleSheet.absoluteFill,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    overflow: 'hidden',
+  },
+  heroDisc: {
+    position: 'absolute',
+    width: 220,
+    height: 220,
+    borderRadius: 110,
+    right: -70,
+    top: -80,
+    backgroundColor: 'rgba(255,255,255,0.07)',
+  },
+  heroDiscSmall: {
+    position: 'absolute',
+    width: 110,
+    height: 110,
+    borderRadius: 55,
+    left: -30,
+    bottom: 20,
+    backgroundColor: 'rgba(229,57,53,0.25)',
+  },
+  avatarRing: {
+    borderRadius: 52,
+    padding: 4,
+    borderWidth: 2,
+    borderColor: 'rgba(255,255,255,0.4)',
+    backgroundColor: 'rgba(255,255,255,0.12)',
   },
   heroTop: {
     alignSelf: 'stretch',
@@ -267,6 +324,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
+  statIcon: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: Colors.redBg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   statValue: {
     fontSize: 20,
     fontWeight: '800',
@@ -296,8 +361,13 @@ const styles = StyleSheet.create({
   },
   menu: {
     backgroundColor: Colors.white,
-    borderRadius: 16,
+    borderRadius: 18,
     paddingHorizontal: 14,
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
   },
   menuRow: {
     flexDirection: 'row',
@@ -310,11 +380,26 @@ const styles = StyleSheet.create({
     borderBottomColor: Colors.border,
   },
   menuIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+    borderWidth: 1.5,
+    borderColor: Colors.white,
+    shadowOpacity: 0.3,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  menuGloss: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '45%',
+    backgroundColor: 'rgba(255,255,255,0.5)',
   },
   menuLabel: {
     fontSize: 15,

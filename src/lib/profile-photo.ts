@@ -31,7 +31,19 @@ export async function pickProfilePhoto(source: PhotoSource): Promise<string | nu
       : await ImagePicker.launchImageLibraryAsync(options);
   if (result.canceled || !result.assets[0]) return null;
 
-  const rendered = await ImageManipulator.manipulate(result.assets[0].uri)
+  // Web has no crop step, so crop to the centre square here to avoid squashing the photo.
+  const { uri, width, height } = result.assets[0];
+  const side = Math.min(width, height);
+  const context = ImageManipulator.manipulate(uri);
+  if (width !== height) {
+    context.crop({
+      originX: Math.floor((width - side) / 2),
+      originY: Math.floor((height - side) / 2),
+      width: side,
+      height: side,
+    });
+  }
+  const rendered = await context
     .resize({ width: SIZE, height: SIZE })
     .renderAsync();
   const saved = await rendered.saveAsync({ format: SaveFormat.JPEG, compress: QUALITY, base64: true });

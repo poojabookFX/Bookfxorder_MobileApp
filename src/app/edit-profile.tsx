@@ -1,13 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Avatar } from '@/components/avatar';
 import { ErrorText, PrimaryButton, TextField } from '@/components/form';
 import { FormScreen } from '@/components/form-screen';
+import { PhotoMenu } from '@/components/photo-menu';
 import { Colors } from '@/constants/colors';
 import { authClient, listSignInProviders, useSession } from '@/lib/auth-client';
+import { useProfilePhoto } from '@/hooks/use-profile-photo';
 
 const PROVIDER_LABELS: Record<string, { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
   credential: { label: 'Email & Password', icon: 'key-outline' },
@@ -17,6 +19,7 @@ const PROVIDER_LABELS: Record<string, { label: string; icon: keyof typeof Ionico
 export default function EditProfileScreen() {
   const { data: session } = useSession();
   const user = session?.user;
+  const { openMenu, menu, saving: photoSaving } = useProfilePhoto(user?.image);
   const [name, setName] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -47,10 +50,19 @@ export default function EditProfileScreen() {
 
   return (
     <FormScreen title="Edit Profile">
+      <PhotoMenu {...menu} />
       <View style={styles.header}>
-        <Avatar name={currentName} image={user?.image} size={96} />
+        <Pressable onPress={openMenu} accessibilityLabel="Profile photo options">
+          <Avatar name={currentName} image={user?.image} size={96} />
+          <View style={styles.cameraBadge}>
+            <Ionicons name="camera" size={15} color={Colors.white} />
+          </View>
+        </Pressable>
+        <Pressable hitSlop={8} onPress={openMenu}>
+          <Text style={styles.changePhoto}>{photoSaving ? 'Saving photo…' : user?.image ? 'View, Change or Delete Photo' : 'Add Profile Photo'}</Text>
+        </Pressable>
         <Text style={styles.name}>{currentName || 'Your name'}</Text>
-        {user?.image ? <Text style={styles.photoHint}>Photo from your Google account</Text> : null}
+        
       </View>
 
       <View style={styles.card}>
@@ -145,9 +157,23 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: Colors.text,
   },
-  photoHint: {
-    fontSize: 12,
-    color: Colors.muted,
+  cameraBadge: {
+    position: 'absolute',
+    right: 2,
+    bottom: 2,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: Colors.red,
+    borderWidth: 2,
+    borderColor: Colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  changePhoto: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: Colors.red,
   },
   card: {
     backgroundColor: Colors.white,

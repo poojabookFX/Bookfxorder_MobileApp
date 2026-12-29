@@ -11,13 +11,12 @@ import { Colors } from '@/constants/colors';
 const STATS = [
   { value: '50K+', label: 'Customers' },
   { value: '7+', label: 'Services' },
-  { value: 'RBI', label: 'Licensed FFMC' },
 ];
 
 const VALUES: { title: string; text: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   {
     title: 'Security First',
-    text: 'Every transaction and application runs through RBI-compliant, encrypted channels.',
+    text: 'Every transaction and application runs through secure, encrypted channels.',
     icon: 'shield-checkmark',
   },
   {
@@ -38,7 +37,6 @@ const VALUES: { title: string; text: string; icon: keyof typeof Ionicons.glyphMa
 ];
 
 const COMPLIANCE = [
-  'RBI Licensed FFMC — License No. KAN-FFMC-0416-2024',
   'CCA Approved Class 3 Digital Signature provider',
   'KYC verified operations for every transaction',
   'End-to-end encrypted customer data',
@@ -64,8 +62,8 @@ export default function AboutScreen() {
       <Card title="Our Story">
         <Text style={styles.paragraph}>
           BookFXOrder was created with a simple purpose — to make financial and digital services easier to access,
-          understand, and complete. Operated by FXpertise Solution Pvt. Ltd. from New Delhi, our platform brings
-          essential services together in one convenient digital experience.
+          understand, and complete. Our platform brings essential services together in one convenient digital
+          experience.
         </Text>
         <Text style={styles.paragraph}>
           From Indo-Nepal remittance and Digital Signature Certificates to loans, credit cards and supply chain
@@ -96,7 +94,7 @@ export default function AboutScreen() {
         ))}
       </Card>
 
-      <Text style={styles.footer}>© 2026 BookFXOrder · FXpertise Solution Pvt. Ltd.</Text>
+      <Text style={styles.footer}>© 2026 BookFXOrder</Text>
     </FormScreen>
   );
 }

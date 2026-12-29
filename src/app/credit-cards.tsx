@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Bullet, ChipGroup, ErrorText, PrimaryButton, TextField } from '@/components/form';
 import { FormScreen } from '@/components/form-screen';
 import { Colors } from '@/constants/colors';
+import { PHONE_MAX_WIDTH } from '@/constants/layout';
 import { useAccountField } from '@/hooks/use-account-field';
 import { formatInr } from '@/lib/api';
 import { CARD_FILTERS, CREDIT_CARDS, type CardCategory, type CreditCard } from '@/lib/credit-cards';
@@ -387,6 +388,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.4)',
   },
   sheet: {
+    // Modals render outside the web app column, so the sheet limits its own width.
+    width: '100%',
+    maxWidth: PHONE_MAX_WIDTH,
+    alignSelf: 'center',
     backgroundColor: Colors.white,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,

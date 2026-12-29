@@ -1,5 +1,8 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Animated, { FadeInUp } from 'react-native-reanimated';
+
+import { PressableTilt } from '@/components/motion';
 
 import { Colors } from '@/constants/colors';
 import { KIND_ICONS, type Activity } from '@/lib/activity';
@@ -32,10 +35,8 @@ export function ActivityRow({ item, onPress }: Props) {
     year: 'numeric',
   });
   return (
-    <Pressable
-      style={({ pressed }) => [styles.row, pressed && onPress && styles.pressed]}
-      onPress={onPress}
-      disabled={!onPress}>
+    <Animated.View entering={FadeInUp.duration(380)}>
+    <PressableTilt tilt={5} pressedScale={0.97} style={styles.row} onPress={onPress} disabled={!onPress}>
       <View style={styles.icon}>
         <Ionicons name={KIND_ICONS[item.kind]} size={16} color={Colors.navy} />
       </View>
@@ -50,7 +51,8 @@ export function ActivityRow({ item, onPress }: Props) {
         </Text>
       </View>
       <StatusPill state={item.state} label={item.statusLabel} />
-    </Pressable>
+    </PressableTilt>
+    </Animated.View>
   );
 }
 
@@ -60,18 +62,27 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: Colors.white,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: Colors.border,
-  },
-  pressed: {
-    opacity: 0.7,
+    borderWidth: 1,
+    borderColor: 'rgba(11,31,92,0.05)',
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 3,
   },
   icon: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    borderWidth: 1.5,
+    borderColor: Colors.white,
+    shadowColor: Colors.navy,
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
     backgroundColor: Colors.iconBg,
     alignItems: 'center',
     justifyContent: 'center',

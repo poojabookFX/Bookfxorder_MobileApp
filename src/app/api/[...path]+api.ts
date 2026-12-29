@@ -2,7 +2,7 @@
 // localhost. The web app calls this same-origin route instead, and the dev server forwards
 // the request to the website. Native apps don't enforce CORS and call the website directly.
 
-const WEBSITE = 'https://bookfxorder.com';
+const WEBSITE = 'https://www.bookfxorder.com';
 
 // Headers that describe this hop, or that the website would reject from another origin.
 const DROP_REQUEST_HEADERS = ['host', 'origin', 'referer', 'connection', 'content-length', 'accept-encoding'];
