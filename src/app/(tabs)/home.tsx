@@ -21,7 +21,6 @@ type Service = {
 };
 
 const SERVICES: Service[] = [
-  { accent: '#0B1F5C', tint: '#E6ECFF', label: 'Indo-Nepal\nMoney Transfer', icon: 'swap-horizontal', onPress: () => router.push('/transfer') },
   { accent: '#E53935', tint: '#FDECEC', label: 'Become a\nPartner', icon: 'people', onPress: () => router.push('/support') },
   { accent: '#7C3AED', tint: '#F0E8FF', label: 'Digital\nSignature', icon: 'finger-print', onPress: () => router.push('/digital-signature') },
   { accent: '#0E9F9A', tint: '#DFF6F5', label: 'Supply Chain\nFinance', icon: 'document-text', onPress: () => router.push('/supply-chain-finance') },

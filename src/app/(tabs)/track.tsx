@@ -9,10 +9,9 @@ import { ScreenHeader } from '@/components/screen-header';
 import { ActivityRow } from '@/components/transfer-row';
 import { Colors } from '@/constants/colors';
 import { useActivity } from '@/hooks/use-activity';
-import { orderSteps, transferSteps, type Activity, type Step } from '@/lib/activity';
+import { orderSteps, type Activity, type Step } from '@/lib/activity';
 
 const DONE_MESSAGES: Record<Activity['kind'], string> = {
-  transfer: 'Your money has been delivered!',
   loan: 'Your loan amount has been disbursed!',
   dsc: 'Your Digital Signature is ready!',
   'credit-card': 'Your card has been approved!',
@@ -25,7 +24,7 @@ const DONE_MESSAGES: Record<Activity['kind'], string> = {
 
 export default function TrackScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { items, error, refreshing, refresh } = useActivity();
+  const { items, refreshing, refresh } = useActivity();
   const selected = items?.find((a) => a.key === id) ?? items?.[0];
   const emptyFloat = useFloat(6, 1600);
   const others = (items ?? []).filter((a) => a.key !== selected?.key).slice(0, 5);
@@ -40,7 +39,7 @@ export default function TrackScreen() {
           <Animated.View style={[styles.emptyIcon, emptyFloat]}>
             <Ionicons name="search" size={44} color={Colors.navy} />
           </Animated.View>
-          <Text style={styles.muted}>{error || 'Nothing to track yet'}</Text>
+          <Text style={styles.muted}>Nothing to track yet</Text>
           <PressableTilt style={styles.button} onPress={() => router.push('/services')}>
             <Text style={styles.buttonText}>Explore Services</Text>
           </PressableTilt>
@@ -62,14 +61,14 @@ export default function TrackScreen() {
             <Reference item={selected} />
           </Animated.View>
 
-          <Timeline steps={selected.transfer ? transferSteps(selected.transfer) : orderSteps(selected.order!)} />
+          <Timeline steps={orderSteps(selected.order)} />
 
           {selected.state === 'done' ? (
             <Animated.View style={styles.banner} entering={FadeIn.delay(150).duration(400)}>
               <Ionicons name="checkmark-circle" size={30} color={Colors.green} />
               <Text style={styles.bannerText}>{DONE_MESSAGES[selected.kind]}</Text>
             </Animated.View>
-          ) : selected.order && selected.kind !== 'loan' ? (
+          ) : selected.kind !== 'loan' ? (
             <Text style={styles.note}>
               Our team will contact you by phone and email at each step. Pull down to refresh.
             </Text>
@@ -100,11 +99,11 @@ export default function TrackScreen() {
 }
 
 function Reference({ item }: { item: Activity }) {
-  const value = item.transfer?.trackingNumber ?? item.order?.reference;
+  const value = item.order.reference;
   if (!value) return null;
   return (
     <View style={styles.reference}>
-      <Text style={styles.summaryLabel}>{item.transfer ? 'Tracking No.' : 'Reference'}</Text>
+      <Text style={styles.summaryLabel}>Reference</Text>
       <Text selectable style={styles.referenceValue}>
         {value}
       </Text>

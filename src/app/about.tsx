@@ -21,7 +21,7 @@ const VALUES: { title: string; text: string; icon: keyof typeof Ionicons.glyphMa
   },
   {
     title: 'Speed & Simplicity',
-    text: 'From a remittance to Nepal to a DSC, we cut the paperwork so you finish in minutes.',
+    text: 'From a loan to a DSC, we cut the paperwork so you finish in minutes.',
     icon: 'flash',
   },
   {
@@ -66,7 +66,7 @@ export default function AboutScreen() {
           experience.
         </Text>
         <Text style={styles.paragraph}>
-          From Indo-Nepal remittance and Digital Signature Certificates to loans, credit cards and supply chain
+          From Digital Signature Certificates to loans, credit cards and supply chain
           finance, we focus on making every interaction clearer and more convenient.
         </Text>
       </Card>

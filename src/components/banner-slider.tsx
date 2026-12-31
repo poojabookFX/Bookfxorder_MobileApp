@@ -29,14 +29,6 @@ type Banner = {
 // Banner images come from the matching service pages on bookfxorder.com (resized for mobile).
 const BANNERS: Banner[] = [
   {
-    key: 'transfer',
-    title: 'Send Money to India & Nepal',
-    subtitle: 'Fast. Secure. Reliable.',
-    cta: 'Send Now',
-    route: '/transfer',
-    image: require('@/assets/images/banners/indo-nepal.jpg'),
-  },
-  {
     key: 'dsc',
     title: 'Digital Signature Certificate',
     subtitle: 'Apply for a Class 3 DSC online',

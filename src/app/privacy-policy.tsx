@@ -11,14 +11,14 @@ type Section = { title: string; body?: string; points?: string[] };
 const SECTIONS: Section[] = [
   {
     title: 'Introduction',
-    body: 'BookFxOrder ("we", "us", or "our") respects your privacy and is committed to protecting the personal information of everyone who uses our services — including Indo-Nepal money transfers, Digital Signature Certificates (DSC), education and personal loans, credit card assistance, and supply chain finance. By using our services, you agree to the practices described in this policy.',
+    body: 'BookFxOrder ("we", "us", or "our") respects your privacy and is committed to protecting the personal information of everyone who uses our services — including Digital Signature Certificates (DSC), education and personal loans, credit card assistance, and supply chain finance. By using our services, you agree to the practices described in this policy.',
   },
   {
     title: 'Information We Collect',
     points: [
       'Personal details — name, date of birth, gender, address, email address, and mobile number.',
       'Identity & KYC documents — PAN, Aadhaar, passport, or other government-issued ID and address proof submitted for regulatory verification.',
-      'Financial information — bank account details, income details, and transaction history required to process remittances, loan applications, or DSC issuance.',
+      'Financial information — bank account details, income details, and transaction history required to process loan applications or DSC issuance.',
       'Technical data — IP address, device information, and cookies collected automatically.',
       'Communication data — messages you send us through our contact form, email, phone, or WhatsApp.',
     ],
@@ -26,7 +26,7 @@ const SECTIONS: Section[] = [
   {
     title: 'How We Use Your Information',
     points: [
-      'To process remittances, loan applications, DSC issuance, credit card referrals, and supply chain finance requests.',
+      'To process loan applications, DSC issuance, credit card referrals, and supply chain finance requests.',
       'To verify your identity and comply with applicable KYC/AML requirements.',
       'To communicate with you about your application, order status, or support queries.',
       'To improve our services and overall customer experience.',
@@ -38,7 +38,7 @@ const SECTIONS: Section[] = [
     title: 'How We Share Your Information',
     body: 'We share personal information only where necessary, and never sell it for third-party marketing purposes.',
     points: [
-      'With banking, NBFC, and financial partners solely to process your remittance, loan, or credit card application.',
+      'With banking, NBFC, and financial partners solely to process your loan or credit card application.',
       'With Certifying Authorities for the issuance of Digital Signature Certificates.',
       'With regulatory bodies and law enforcement agencies where required by law.',
       'With trusted service providers — such as payment gateways and SMS/email providers — under strict confidentiality obligations.',

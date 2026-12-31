@@ -19,22 +19,6 @@ export type Offer = {
 
 export const OFFERS: Offer[] = [
   {
-    id: 'first-transfer-cashback',
-    badge: 'Money Transfer',
-    title: 'Get ₹50 Cashback',
-    subtitle: 'on Your First Transfer',
-    description: 'Send money from India to Nepal with BookFXOrder for the first time and get ₹50 cashback.',
-    highlights: [
-      'Valid on your first Indo-Nepal money transfer',
-      'Fast, secure transfers to Nepal',
-      'Track your transfer in the app',
-    ],
-    icon: 'gift',
-    color: '#1E4FD8',
-    cta: 'Send Money Now',
-    route: '/transfer',
-  },
-  {
     id: 'dsc-free-usb-token',
     badge: 'Digital Signature',
     title: 'Free USB Token',

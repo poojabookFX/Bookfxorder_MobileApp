@@ -4,12 +4,10 @@ import { Platform } from 'react-native';
 import { authClient } from '@/lib/auth-client';
 import type { LoanStage } from '@/lib/services-api';
 
-// The website only exposes history for money transfers (/api/remit/history). DSC, loan,
-// credit card and supply chain finance requests are recorded here when they're placed from
+// DSC, loan, credit card and other service requests are recorded here when they're placed from
 // the app, so History and Tracking can show them. Stored per account on the device.
 
-// 'transfer' is a local copy of a money transfer, shown until the website lists it.
-export type OrderKind = 'transfer' | 'dsc' | 'loan' | 'credit-card' | 'scf' | 'arthpay' | 'sim' | 'mbbs' | 'token';
+export type OrderKind = 'dsc' | 'loan' | 'credit-card' | 'scf' | 'arthpay' | 'sim' | 'mbbs' | 'token';
 
 export type AppOrder = {
   id: string;
@@ -62,7 +60,11 @@ async function writeRaw(key: string, value: string) {
 export async function loadOrders(): Promise<AppOrder[]> {
   try {
     const raw = await readRaw(await storageKey());
-    return raw ? (JSON.parse(raw) as AppOrder[]) : [];
+    if (!raw) return [];
+    // Money transfers are no longer offered; drop any saved by an earlier version of the app.
+    return (JSON.parse(raw) as (AppOrder | { kind: 'transfer' })[]).filter(
+      (o): o is AppOrder => o.kind !== 'transfer',
+    );
   } catch {
     return [];
   }

@@ -1,8 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 
-import { orderActivity, transferActivity, type Activity } from '@/lib/activity';
-import { getTransfers, type Transaction } from '@/lib/api';
+import { orderActivity, type Activity } from '@/lib/activity';
 import { loadOrders, updateOrders, type AppOrder } from '@/lib/orders';
 import { lookupLoan } from '@/lib/services-api';
 
@@ -28,49 +27,24 @@ async function refreshLoans(orders: AppOrder[]) {
   );
 }
 
-// A local transfer copy is hidden once the website lists the same transfer
-// (same amount, created within 15 minutes).
-function listedByServer(order: AppOrder, transfers: Transaction[]) {
-  if (order.kind !== 'transfer') return false;
-  const placed = new Date(order.createdAt).getTime();
-  return transfers.some(
-    (t) => t.amountInr === order.amount && Math.abs(new Date(t.createdAt).getTime() - placed) < 15 * 60 * 1000,
-  );
-}
-
-// Everything the user has ordered: website money transfers plus app orders, newest first.
+// Everything the user has ordered, newest first.
 // Reloads whenever the screen regains focus, so a new order shows up straight away.
 export function useActivity() {
   // null until the first load finishes.
   const [items, setItems] = useState<Activity[] | null>(null);
-  const [transfers, setTransfers] = useState<Transaction[]>([]);
-  const [error, setError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    const [transferResult, orders] = await Promise.all([
-      getTransfers().then(
-        (data) => ({ list: data.transactions, error: '' }),
-        (e) => ({ list: [] as Transaction[], error: e instanceof Error ? e.message : 'Could not load your transfers.' }),
-      ),
-      loadOrders(),
-    ]);
+    const orders = await loadOrders();
 
-    const merge = (list: AppOrder[]) =>
-      [
-        ...transferResult.list.map(transferActivity),
-        ...list.filter((o) => !listedByServer(o, transferResult.list)).map(orderActivity),
-      ].sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      );
+    const toItems = (list: AppOrder[]) =>
+      list.map(orderActivity).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-    setTransfers(transferResult.list);
-    setError(transferResult.error);
-    setItems(merge(orders));
+    setItems(toItems(orders));
 
     // Show stored data first, then update with live loan statuses.
     const refreshed = await refreshLoans(orders).catch(() => orders);
-    if (refreshed !== orders) setItems(merge(refreshed));
+    if (refreshed !== orders) setItems(toItems(refreshed));
   }, []);
 
   useFocusEffect(
@@ -85,5 +59,5 @@ export function useActivity() {
     setRefreshing(false);
   };
 
-  return { items, transfers, error, refreshing, refresh };
+  return { items, refreshing, refresh };
 }

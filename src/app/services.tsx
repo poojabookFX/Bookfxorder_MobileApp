@@ -26,13 +26,6 @@ const SERVICES: Service[] = [
     route: '/dsc-calculator',
   },
   {
-    title: 'Indo-Nepal Money Transfer',
-    subtitle: 'Send money across borders',
-    icon: 'swap-horizontal',
-    color: Colors.red,
-    route: '/transfer',
-  },
-  {
     title: 'Digital Signature',
     subtitle: 'Apply for a Class 3 DSC online',
     icon: 'finger-print',

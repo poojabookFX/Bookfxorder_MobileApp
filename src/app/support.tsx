@@ -100,7 +100,7 @@ export default function SupportScreen() {
         <Ionicons name="headset" size={34} color={Colors.white} />
         <Text style={styles.heroTitle}>We&apos;re here to help</Text>
         <Text style={styles.heroText}>
-          Questions about remittance, digital signatures, loans or cards? Reach our team any way you like.
+          Questions about digital signatures, loans or cards? Reach our team any way you like.
         </Text>
       </View>
 

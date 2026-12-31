@@ -21,7 +21,7 @@ const ACTIONS: Action[] = [
   { label: 'Email', icon: 'mail', bg: '#3B5BDB', onPress: () => Linking.openURL(`mailto:${SUPPORT_EMAIL}`) },
 ];
 
-// Compact card that sits in the empty space beside the last service tile (spans two grid columns).
+// Compact card that sits below the service grid, across its full width.
 export function ContactSection() {
   const pulse = usePulse(1, 1.1, 1300);
 
@@ -64,7 +64,7 @@ export function ContactSection() {
 
 const styles = StyleSheet.create({
   card: {
-    width: '65.75%',
+    width: '100%',
     backgroundColor: Colors.navy,
     borderRadius: 16,
     padding: 12,

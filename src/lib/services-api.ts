@@ -5,7 +5,6 @@ import { api } from '@/lib/api';
 
 export const CONTACT_SUBJECTS = [
   'General Inquiry',
-  'Indo-Nepal Transfer',
   'Digital Signature (DSC)',
   'Loans',
   'Credit Cards',

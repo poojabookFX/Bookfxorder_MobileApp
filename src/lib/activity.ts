@@ -1,10 +1,9 @@
 import type Ionicons from '@expo/vector-icons/Ionicons';
 
-import { formatDateTime, formatInr, statusState, type StepState, type Transaction } from '@/lib/api';
+import { formatDateTime, formatInr, type StepState } from '@/lib/api';
 import type { AppOrder, OrderKind } from '@/lib/orders';
 
-// One row in History / one thing to track: either a money transfer from the website's API
-// or an order placed from the app.
+// One row in History / one thing to track: an order placed from the app.
 
 export type Activity = {
   key: string;
@@ -15,8 +14,7 @@ export type Activity = {
   createdAt: string;
   state: StepState;
   statusLabel: string;
-  transfer?: Transaction;
-  order?: AppOrder;
+  order: AppOrder;
 };
 
 export type Step = {
@@ -26,7 +24,6 @@ export type Step = {
 };
 
 export const KIND_ICONS: Record<Activity['kind'], keyof typeof Ionicons.glyphMap> = {
-  transfer: 'paper-plane',
   dsc: 'finger-print',
   loan: 'cash',
   'credit-card': 'card',
@@ -36,27 +33,6 @@ export const KIND_ICONS: Record<Activity['kind'], keyof typeof Ionicons.glyphMap
   mbbs: 'school',
   token: 'key',
 };
-
-const STATE_LABELS: Record<StepState, string> = {
-  done: 'Success',
-  pending: 'Pending',
-  failed: 'Failed',
-};
-
-export function transferActivity(t: Transaction): Activity {
-  const state = statusState(t.remitStatus);
-  return {
-    key: `transfer:${t.id}`,
-    kind: 'transfer',
-    title: 'Money Transfer to Nepal',
-    amountLabel: formatInr(t.amountInr),
-    subtitle: `NPR ${t.amountNpr.toLocaleString('en-IN')}`,
-    createdAt: t.createdAt,
-    state,
-    statusLabel: STATE_LABELS[state],
-    transfer: t,
-  };
-}
 
 export function orderActivity(o: AppOrder): Activity {
   let state: StepState = 'pending';
@@ -80,37 +56,9 @@ export function orderActivity(o: AppOrder): Activity {
   };
 }
 
-export function transferSteps(t: Transaction): Step[] {
-  const payment = statusState(t.paymentStatus);
-  const remit = statusState(t.remitStatus);
-  return [
-    { title: 'Request Submitted', detail: formatDateTime(t.createdAt), state: 'done' },
-    {
-      title: payment === 'failed' ? 'Payment Failed' : 'Payment Received',
-      detail: t.paymentStatus || 'Awaiting payment',
-      state: payment,
-    },
-    {
-      title: 'Under Process',
-      detail: payment === 'done' ? 'Sending to Nepal via Prabhu' : 'Starts after payment',
-      state: remit === 'done' ? 'done' : payment === 'done' ? remit : 'pending',
-    },
-    {
-      title: remit === 'failed' ? 'Transfer Failed' : 'Money Delivered',
-      detail: remit === 'done' ? `NPR ${t.amountNpr.toLocaleString('en-IN')} credited` : t.remitStatus || 'Pending',
-      state: remit,
-    },
-  ];
-}
-
 // The service steps each request goes through. Only loans have a live status API, so for
 // the others just the submission is confirmed; our team updates customers by phone/email.
 const SERVICE_STEPS: Record<Exclude<OrderKind, 'loan'>, [string, string][]> = {
-  transfer: [
-    ['Payment', 'Our team contacts you to complete payment'],
-    ['Under Process', 'Sending to Nepal via Prabhu'],
-    ['Money Delivered', 'Credited to the recipient in Nepal'],
-  ],
   dsc: [
     ['Verification & Video KYC', 'Our team contacts you to verify documents'],
     ['Payment', 'Secure payment link sent to your mobile and email'],

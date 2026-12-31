@@ -34,7 +34,7 @@ const SECTIONS: { title: string; items: Item[] }[] = [
     title: 'My Activity',
     items: [
       { label: 'Track Applications', icon: 'receipt-outline', color: Colors.amber, route: '/track', navigate: true },
-      { label: 'Transaction History', icon: 'swap-horizontal-outline', color: Colors.green, route: '/history', navigate: true },
+      { label: 'Order History', icon: 'time-outline', color: Colors.green, route: '/history', navigate: true },
       { label: 'All Services', icon: 'apps-outline', color: '#1E4FD8', route: '/services' },
     ],
   },
@@ -62,8 +62,7 @@ export default function ProfileScreen() {
   const ring = usePulse(1, 1.07, 1600);
   const { openMenu, menu, saving: photoSaving } = useProfilePhoto(user?.image);
 
-  const transfers = items?.filter((a) => a.kind === 'transfer').length;
-  const applications = items?.filter((a) => a.kind !== 'transfer').length;
+  const applications = items?.length;
   const pending = items?.filter((a) => a.state === 'pending').length;
 
   const logout = async () => {
@@ -121,8 +120,6 @@ export default function ProfileScreen() {
         </Animated.View>
 
         <Animated.View style={styles.stats} entering={FadeInUp.delay(150).duration(480)}>
-          <Stat label="Transfers" value={transfers} icon="paper-plane" onPress={() => router.navigate('/history')} />
-          <View style={styles.statDivider} />
           <Stat label="Applications" value={applications} icon="document-text" onPress={() => router.navigate('/track')} />
           <View style={styles.statDivider} />
           <Stat label="Pending" value={pending} icon="time" onPress={() => router.navigate('/track')} />

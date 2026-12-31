@@ -23,14 +23,6 @@ type Slide = {
 
 const SLIDES: Slide[] = [
   {
-    key: 'transfer',
-    title: 'Send Money to Nepal',
-    text: 'Fast, secure and reliable transfers between India and Nepal.',
-    accent: '#3B5BDB',
-    image: require('@/assets/images/banners/indo-nepal.jpg'),
-    aspect: 1000 / 375,
-  },
-  {
     key: 'dsc',
     title: 'Digital Signature Certificate',
     text: 'Apply for a Class 3 DSC online and finish with our team.',

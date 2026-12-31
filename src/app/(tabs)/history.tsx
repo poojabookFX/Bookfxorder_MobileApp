@@ -4,12 +4,11 @@ import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Tex
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { PressableTilt, useFloat } from '@/components/motion';
+import { PressableTilt } from '@/components/motion';
 import { ScreenHeader } from '@/components/screen-header';
 import { ActivityRow } from '@/components/transfer-row';
 import { Colors } from '@/constants/colors';
 import { useActivity } from '@/hooks/use-activity';
-import { formatInr, statusState } from '@/lib/api';
 import { useSession } from '@/lib/auth-client';
 
 type Action = {
@@ -21,7 +20,6 @@ type Action = {
 };
 
 const ACTIONS: Action[] = [
-  { color: '#E53935', tint: '#FDECEC', label: 'Send Money', icon: 'paper-plane', onPress: () => router.push('/transfer') },
   { color: '#2563EB', tint: '#E3EDFF', label: 'Track Order', icon: 'search', onPress: () => router.navigate('/track') },
   { color: '#D97706', tint: '#FEF0DA', label: 'DSC Calc', icon: 'calculator', onPress: () => router.push('/dsc-calculator') },
   { color: '#0E9F9A', tint: '#DFF6F5', label: 'Support', icon: 'headset', onPress: () => router.push('/support') },
@@ -29,14 +27,8 @@ const ACTIONS: Action[] = [
 
 // The design's "Dashboard": account summary, quick actions and everything the user has ordered.
 export default function HistoryScreen() {
-  const float = useFloat(4, 1800);
   const { data: session } = useSession();
-  const { items, transfers, error, refreshing, refresh } = useActivity();
-
-  // Failed transfers never moved money, so leave them out of the total.
-  const total = transfers
-    .filter((t) => statusState(t.paymentStatus) !== 'failed')
-    .reduce((sum, t) => sum + t.amountInr, 0);
+  const { items, refreshing, refresh } = useActivity();
 
   const header = (
     <View style={styles.headerContent}>
@@ -52,20 +44,6 @@ export default function HistoryScreen() {
           <Text style={styles.viewProfileText}>View Profile</Text>
           <Ionicons name="chevron-forward" size={14} color={Colors.navy} />
         </Pressable>
-      </Animated.View>
-
-      <Animated.View style={styles.totalCard} entering={FadeInDown.delay(120).duration(450)}>
-        <View style={styles.totalClip} pointerEvents="none">
-          <View style={styles.totalDisc} />
-          <View style={styles.totalDiscSmall} />
-        </View>
-        <View>
-          <Text style={styles.totalLabel}>Total Money Sent</Text>
-          <Text style={styles.totalValue}>{formatInr(total)}</Text>
-        </View>
-        <Animated.View style={[styles.totalIcon, float]}>
-          <Ionicons name="stats-chart" size={26} color={Colors.white} />
-        </Animated.View>
       </Animated.View>
 
       <Text style={styles.sectionTitle}>Quick Actions</Text>
@@ -102,7 +80,7 @@ export default function HistoryScreen() {
           ListEmptyComponent={
             <View style={styles.empty}>
               <Ionicons name="time" size={40} color={Colors.navy} />
-              <Text style={styles.muted}>{items.length === 0 && error ? error : 'No orders yet'}</Text>
+              <Text style={styles.muted}>No orders yet</Text>
             </View>
           }
           renderItem={({ item }) => (
@@ -174,62 +152,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: Colors.navy,
   },
-  totalCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.navy,
-    borderRadius: 20,
-    padding: 20,
-    shadowColor: Colors.navy,
-    shadowOpacity: 0.35,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 6,
-  },
-  totalClip: {
-    ...StyleSheet.absoluteFill,
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  totalDisc: {
-    position: 'absolute',
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    right: -40,
-    top: -60,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  totalDiscSmall: {
-    position: 'absolute',
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    left: 90,
-    bottom: -40,
-    backgroundColor: 'rgba(229,57,53,0.3)',
-  },
-  totalIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    backgroundColor: 'rgba(255,255,255,0.16)',
-    borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.3)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  totalLabel: {
-    color: 'rgba(255,255,255,0.8)',
-    fontSize: 13,
-  },
-  totalValue: {
-    color: Colors.white,
-    fontSize: 24,
-    fontWeight: '800',
-    marginTop: 4,
-  },
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
@@ -240,7 +162,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   action: {
-    width: '24%',
+    width: '32%',
   },
   actionPress: {
     alignItems: 'center',
